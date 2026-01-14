@@ -3,9 +3,9 @@
 // This file is licensed under the MIT License.
 // License text available at https://opensource.org/licenses/MIT
 
-import {ShoppingApplication} from './application';
 import {ApplicationConfig} from '@loopback/core';
-export {ShoppingApplication, PackageInfo, PackageKey} from './application';
+import {ShoppingApplication} from './application';
+export {PackageInfo, PackageKey, ShoppingApplication} from './application';
 
 export * from './application';
 
@@ -32,7 +32,7 @@ if (require.main === module) {
       host: process.env.HOST,
       ciphers: [],
       cors: {
-        origin: [],
+        origin: ['http://localhost:3030'],
         methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
         preflightContinue: false,
         optionsSuccessStatus: 204,

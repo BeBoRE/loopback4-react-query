@@ -1,0 +1,1107 @@
+openapi: 3.0.0
+info:
+  title: loopback4-example-shopping
+  version: 1.1.1
+  description: 'LoopBack 4 Example: Online Shopping APIs'
+  contact:
+    name: LoopBack contributors
+    email: dev@loopback.io
+    url: https://loopback.io
+paths:
+  /ping:
+    get:
+      x-controller-name: PingController
+      x-operation-name: ping
+      tags:
+        - PingController
+      responses:
+        '200':
+          description: Ping Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  greeting:
+                    type: string
+                  date:
+                    type: string
+                  url:
+                    type: string
+                  headers:
+                    type: object
+                    properties:
+                      Content-Type:
+                        type: string
+                    additionalProperties: false
+      operationId: PingController.ping
+  /products/count:
+    get:
+      x-controller-name: ProductController
+      x-operation-name: count
+      tags:
+        - ProductController
+      responses:
+        '200':
+          description: Product model count
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loopback.Count'
+      parameters:
+        - name: where
+          in: query
+          content:
+            application/json:
+              schema:
+                type: object
+                title: Product.WhereFilter
+                additionalProperties: true
+                x-typescript-type: '@loopback/repository#Where<Product>'
+      operationId: ProductController.count
+  /products/{id}:
+    put:
+      x-controller-name: ProductController
+      x-operation-name: replaceById
+      tags:
+        - ProductController
+      security:
+        - jwt: []
+      responses:
+        '204':
+          description: Product PUT success
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+        x-parameter-index: 1
+      operationId: ProductController.replaceById
+    patch:
+      x-controller-name: ProductController
+      x-operation-name: updateById
+      tags:
+        - ProductController
+      security:
+        - jwt: []
+      responses:
+        '204':
+          description: Product PATCH success
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductPartial'
+        x-parameter-index: 1
+      operationId: ProductController.updateById
+    get:
+      x-controller-name: ProductController
+      x-operation-name: findById
+      tags:
+        - ProductController
+      responses:
+        '200':
+          description: Product model instance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductWithRelations'
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: filter
+          in: query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product.Filter'
+      operationId: ProductController.findById
+    delete:
+      x-controller-name: ProductController
+      x-operation-name: deleteById
+      tags:
+        - ProductController
+      security:
+        - jwt: []
+      responses:
+        '204':
+          description: Product DELETE success
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+      operationId: ProductController.deleteById
+  /products:
+    post:
+      x-controller-name: ProductController
+      x-operation-name: create
+      tags:
+        - ProductController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: Product model instance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewProduct'
+      operationId: ProductController.create
+    patch:
+      x-controller-name: ProductController
+      x-operation-name: updateAll
+      tags:
+        - ProductController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: Product PATCH success count
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loopback.Count'
+      parameters:
+        - name: where
+          in: query
+          content:
+            application/json:
+              schema:
+                type: object
+                title: Product.WhereFilter
+                additionalProperties: true
+                x-typescript-type: '@loopback/repository#Where<Product>'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductPartial'
+      operationId: ProductController.updateAll
+    get:
+      x-controller-name: ProductController
+      x-operation-name: find
+      tags:
+        - ProductController
+      responses:
+        '200':
+          description: Array of Product model instances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductWithRelations'
+      parameters:
+        - name: filter
+          in: query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product.Filter'
+      operationId: ProductController.find
+  /shoppingCarts/{userId}/items:
+    post:
+      x-controller-name: ShoppingCartController
+      x-operation-name: addItem
+      tags:
+        - ShoppingCartController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: User shopping cart item is created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingCart'
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShoppingCartItem'
+        description: shopping cart item
+        x-parameter-index: 1
+      operationId: ShoppingCartController.addItem
+  /shoppingCarts/{userId}:
+    post:
+      x-controller-name: ShoppingCartController
+      x-operation-name: create
+      tags:
+        - ShoppingCartController
+      security:
+        - jwt: []
+      responses:
+        '204':
+          description: User shopping cart is created or updated
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShoppingCart'
+        description: shopping cart
+        x-parameter-index: 1
+      operationId: ShoppingCartController.create
+    put:
+      x-controller-name: ShoppingCartController
+      x-operation-name: set
+      tags:
+        - ShoppingCartController
+      security:
+        - jwt: []
+      responses:
+        '204':
+          description: User shopping cart is created or updated
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShoppingCart'
+        description: shopping cart
+        x-parameter-index: 1
+      operationId: ShoppingCartController.set
+    get:
+      x-controller-name: ShoppingCartController
+      x-operation-name: get
+      tags:
+        - ShoppingCartController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: User shopping cart is read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingCart'
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+      operationId: ShoppingCartController.get
+    delete:
+      x-controller-name: ShoppingCartController
+      x-operation-name: remove
+      tags:
+        - ShoppingCartController
+      security:
+        - jwt: []
+      responses:
+        '204':
+          description: User shopping cart is deleted
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+      operationId: ShoppingCartController.remove
+  /users/forgot-password:
+    put:
+      x-controller-name: UserManagementController
+      x-operation-name: forgotPassword
+      tags:
+        - UserManagementController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: The updated user profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: string
+                  email:
+                    type: string
+                  name:
+                    type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+        description: The input of password reset function
+        required: true
+      operationId: UserManagementController.forgotPassword
+  /users/login:
+    post:
+      x-controller-name: UserManagementController
+      x-operation-name: login
+      tags:
+        - UserManagementController
+      responses:
+        '200':
+          description: Token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+        description: The input of login function
+        required: true
+      operationId: UserManagementController.login
+  /users/me:
+    get:
+      x-controller-name: UserManagementController
+      x-operation-name: printCurrentUser
+      tags:
+        - UserManagementController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: The current user profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: string
+                  email:
+                    type: string
+                  name:
+                    type: string
+      operationId: UserManagementController.printCurrentUser
+  /users/reset-password/finish:
+    put:
+      x-controller-name: UserManagementController
+      x-operation-name: resetPasswordFinish
+      tags:
+        - UserManagementController
+      responses:
+        '200':
+          description: A successful password reset response
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyAndPassword'
+      operationId: UserManagementController.resetPasswordFinish
+  /users/reset-password/init:
+    post:
+      x-controller-name: UserManagementController
+      x-operation-name: resetPasswordInit
+      tags:
+        - UserManagementController
+      responses:
+        '200':
+          description: Confirmation that reset password email has been sent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordInit'
+      operationId: UserManagementController.resetPasswordInit
+  /users/{userId}/orders:
+    post:
+      x-controller-name: UserOrderController
+      x-operation-name: createOrder
+      tags:
+        - UserOrderController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: User.Order model instance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+        x-parameter-index: 1
+      operationId: UserOrderController.createOrder
+    patch:
+      x-controller-name: UserOrderController
+      x-operation-name: patchOrders
+      tags:
+        - UserOrderController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: User.Order PATCH success count
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loopback.Count'
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: where
+          in: query
+          content:
+            application/json:
+              schema:
+                type: object
+                title: Order.WhereFilter
+                additionalProperties: true
+                x-typescript-type: '@loopback/repository#Where<Order>'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        x-parameter-index: 1
+      operationId: UserOrderController.patchOrders
+    get:
+      x-controller-name: UserOrderController
+      x-operation-name: findOrders
+      tags:
+        - UserOrderController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: Array of User's Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: filter
+          in: query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order.Filter'
+      operationId: UserOrderController.findOrders
+    delete:
+      x-controller-name: UserOrderController
+      x-operation-name: deleteOrders
+      tags:
+        - UserOrderController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: User.Order DELETE success count
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loopback.Count'
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: where
+          in: query
+          content:
+            application/json:
+              schema:
+                type: object
+                title: Order.WhereFilter
+                additionalProperties: true
+                x-typescript-type: '@loopback/repository#Where<Order>'
+      operationId: UserOrderController.deleteOrders
+  /users/{userId}/recommend:
+    get:
+      x-controller-name: UserManagementController
+      x-operation-name: productRecommendations
+      tags:
+        - UserManagementController
+      responses:
+        '200':
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+      operationId: UserManagementController.productRecommendations
+  /users/{userId}:
+    put:
+      x-controller-name: UserManagementController
+      x-operation-name: set
+      tags:
+        - UserManagementController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        description: update user
+        x-parameter-index: 1
+      operationId: UserManagementController.set
+    get:
+      x-controller-name: UserManagementController
+      x-operation-name: findById
+      tags:
+        - UserManagementController
+      security:
+        - jwt: []
+      responses:
+        '200':
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+      operationId: UserManagementController.findById
+  /users:
+    post:
+      x-controller-name: UserManagementController
+      x-operation-name: create
+      tags:
+        - UserManagementController
+      responses:
+        '200':
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewUser'
+      operationId: UserManagementController.create
+servers:
+  - url: /
+components:
+  schemas:
+    Product:
+      title: Product
+      type: object
+      properties:
+        productId:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        image:
+          type: string
+        description:
+          type: string
+        details:
+          type: string
+      required:
+        - name
+        - price
+      additionalProperties: false
+    NewProduct:
+      title: NewProduct
+      type: object
+      description: >-
+        (tsType: Omit<Product, 'productId'>, schemaOptions: { title:
+        'NewProduct', exclude: [ 'productId' ] })
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+        image:
+          type: string
+        description:
+          type: string
+        details:
+          type: string
+      required:
+        - name
+        - price
+      additionalProperties: false
+      x-typescript-type: Omit<Product, 'productId'>
+    ProductWithRelations:
+      title: ProductWithRelations
+      type: object
+      description: >-
+        (tsType: ProductWithRelations, schemaOptions: { includeRelations: true
+        })
+      properties:
+        productId:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        image:
+          type: string
+        description:
+          type: string
+        details:
+          type: string
+      required:
+        - name
+        - price
+      additionalProperties: false
+      x-typescript-type: ProductWithRelations
+    ProductPartial:
+      title: ProductPartial
+      type: object
+      description: '(tsType: Partial<Product>, schemaOptions: { partial: true })'
+      properties:
+        productId:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        image:
+          type: string
+        description:
+          type: string
+        details:
+          type: string
+      additionalProperties: false
+      x-typescript-type: Partial<Product>
+    ShoppingCartItem:
+      title: ShoppingCartItem
+      type: object
+      properties:
+        productId:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: number
+        price:
+          type: number
+      additionalProperties: false
+    ShoppingCart:
+      title: ShoppingCart
+      type: object
+      properties:
+        userId:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShoppingCartItem'
+      additionalProperties: false
+    User:
+      title: User
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        resetKey:
+          type: string
+        resetCount:
+          type: number
+        resetTimestamp:
+          type: string
+        resetKeyTimestamp:
+          type: string
+      required:
+        - email
+      additionalProperties: false
+    NewUser:
+      title: NewUser
+      type: object
+      description: '(tsType: NewUserRequest, schemaOptions: { title: ''NewUser'' })'
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        resetKey:
+          type: string
+        resetCount:
+          type: number
+        resetTimestamp:
+          type: string
+        resetKeyTimestamp:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+      additionalProperties: false
+      x-typescript-type: NewUserRequest
+    NewUserRequest:
+      title: NewUserRequest
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        resetKey:
+          type: string
+        resetCount:
+          type: number
+        resetTimestamp:
+          type: string
+        resetKeyTimestamp:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+      additionalProperties: false
+    ResetPasswordInit:
+      title: ResetPasswordInit
+      type: object
+      properties:
+        email:
+          type: string
+      required:
+        - email
+      additionalProperties: false
+    KeyAndPassword:
+      title: KeyAndPassword
+      type: object
+      properties:
+        resetKey:
+          type: string
+        password:
+          type: string
+        confirmPassword:
+          type: string
+      additionalProperties: false
+    Order:
+      title: Order
+      type: object
+      properties:
+        orderId:
+          type: string
+        date:
+          type: string
+          format: date-time
+        userId:
+          type: string
+        fullName:
+          type: string
+        total:
+          type: number
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShoppingCartItem'
+      required:
+        - products
+      additionalProperties: false
+    loopback.Count:
+      type: object
+      title: loopback.Count
+      x-typescript-type: '@loopback/repository#Count'
+      properties:
+        count:
+          type: number
+    Product.Filter:
+      type: object
+      title: Product.Filter
+      properties:
+        offset:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          example: 100
+        skip:
+          type: integer
+          minimum: 0
+        order:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        where:
+          title: Product.WhereFilter
+          type: object
+          additionalProperties: true
+        fields:
+          oneOf:
+            - type: object
+              properties:
+                productId:
+                  type: boolean
+                name:
+                  type: boolean
+                price:
+                  type: boolean
+                image:
+                  type: boolean
+                description:
+                  type: boolean
+                details:
+                  type: boolean
+              additionalProperties: false
+            - type: array
+              items:
+                type: string
+                enum:
+                  - productId
+                  - name
+                  - price
+                  - image
+                  - description
+                  - details
+                example: productId
+              uniqueItems: true
+          title: Product.Fields
+      additionalProperties: false
+      x-typescript-type: '@loopback/repository#Filter<Product>'
+    Order.ScopeFilter:
+      type: object
+      properties:
+        offset:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          example: 100
+        skip:
+          type: integer
+          minimum: 0
+        order:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        where:
+          type: object
+          additionalProperties: true
+        fields:
+          oneOf:
+            - type: object
+              properties: {}
+              additionalProperties: true
+            - type: array
+              items:
+                type: string
+              uniqueItems: true
+        include:
+          type: array
+          items:
+            type: object
+            properties: {}
+            additionalProperties: true
+      additionalProperties: false
+      title: Order.ScopeFilter
+    Order.IncludeFilter.Items:
+      title: Order.IncludeFilter.Items
+      type: object
+      properties:
+        relation:
+          type: string
+        scope:
+          $ref: '#/components/schemas/Order.ScopeFilter'
+    Order.Filter:
+      type: object
+      title: Order.Filter
+      properties:
+        offset:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          example: 100
+        skip:
+          type: integer
+          minimum: 0
+        order:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        where:
+          title: Order.WhereFilter
+          type: object
+          additionalProperties: true
+        fields:
+          oneOf:
+            - type: object
+              properties:
+                orderId:
+                  type: boolean
+                date:
+                  type: boolean
+                userId:
+                  type: boolean
+                fullName:
+                  type: boolean
+                total:
+                  type: boolean
+                products:
+                  type: boolean
+              additionalProperties: false
+            - type: array
+              items:
+                type: string
+                enum:
+                  - orderId
+                  - date
+                  - userId
+                  - fullName
+                  - total
+                  - products
+                example: orderId
+              uniqueItems: true
+          title: Order.Fields
+        include:
+          title: Order.IncludeFilter
+          type: array
+          items:
+            anyOf:
+              - $ref: '#/components/schemas/Order.IncludeFilter.Items'
+              - type: string
+      additionalProperties: false
+      x-typescript-type: '@loopback/repository#Filter<Order>'
+  securitySchemes:
+    jwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security: []

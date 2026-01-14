@@ -12,7 +12,7 @@
   },
   "scripts": {
     "postinstall": "lerna bootstrap",
-    "build": "lerna run build",
+    "build": "lerna run build --sort",
     "clean": "lerna run clean",
     "commit": "git-cz",
     "commitmsg": "commitlint -E GIT_PARAMS",
@@ -37,9 +37,11 @@
     "posttest": "npm run lint",
     "test:dev": "lb-mocha --allow-console-logs \"packages/*/dist/__tests__/**/*.js\" && npm run posttest",
     "prestart": "npm run build",
-    "start": "concurrently --kill-others \"npm run start:app\" \"npm run start:recommender\"",
+    "prestart:app": "npm run build",
+    "start": "concurrently --kill-others \"npm run start:app\" \"npm run start:recommender\" \"npm run start:start\"",
     "start:app": "node -r dotenv/config ./packages/shopping",
     "start:recommender": "node ./packages/recommender",
+    "start:start": "cd ./packages/shopping-start && npm run dev",
     "prepublishOnly": "npm run test"
   },
   "repository": {
@@ -48,7 +50,9 @@
   },
   "private": true,
   "license": "MIT",
-  "dependencies": {},
+  "dependencies": {
+    "@loopback/cli": "^7.0.9"
+  },
   "devDependencies": {
     "@commitlint/cli": "17.0.1",
     "@commitlint/config-conventional": "17.0.0",

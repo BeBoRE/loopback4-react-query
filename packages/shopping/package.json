@@ -8,11 +8,14 @@
   ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    "./openapi.yaml": "./dist/openapi.yaml"
+  },
   "engines": {
     "node": ">=10.16"
   },
   "scripts": {
-    "build": "lb-tsc",
+    "build": "lb-tsc && node ./dist/generateApiSchema",
     "build:watch": "lb-tsc --watch",
     "clean": "lb-clean dist* *.tsbuildinfo",
     "migrate": "node ./dist/migrate",
